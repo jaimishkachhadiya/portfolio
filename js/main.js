@@ -365,7 +365,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Contact Form -> Google Apps Script (saves to Sheet + sends emails)
-  const SCRIPT_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyHwsWjjv0X-vD1bBHEKeQPi7CXMWjwF5ayNTrMNiEm5DDyMBwRHetpaQLwnrw57Dke7w/exec';
   const contactForm = document.getElementById('contactForm');
   const formStatus = document.getElementById('formStatus');
   const submitBtn = contactForm.querySelector('.send-btn');
