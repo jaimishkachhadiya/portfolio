@@ -86,6 +86,8 @@ const portfolioItems = [
   }
 ];
 
+const thumb = (src) => src.replace('./webp/', './webp/thumbs/');
+
 const countries = [
   { name: 'India', code: '+91', iso: 'in' },
   { name: 'United States', code: '+1', iso: 'us' },
@@ -147,7 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ringItems.forEach((item, index) => {
     const ringCard = document.createElement('div');
     ringCard.className = 'gallery_item';
-    ringCard.innerHTML = `<img src="${item.src}" alt="${item.title}" loading="lazy" />`;
+    ringCard.innerHTML = `<img src="${thumb(item.src)}" alt="${item.title}" loading="lazy" decoding="async" />`;
     ringCard.addEventListener('click', () => openLightbox(index));
     galleryRing.appendChild(ringCard);
   });
@@ -164,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
     gridCard.dataset.category = item.category;
     gridCard.setAttribute('data-aos', 'fade-up');
     gridCard.innerHTML = `
-      <img src="${item.src}" alt="${item.title}" loading="lazy" />
+      <img src="${thumb(item.src)}" alt="${item.title}" loading="lazy" decoding="async" />
       <div class="img_caption_overlay">
         <span>${item.categoryLabel}</span>
         <strong>${item.title}</strong>
@@ -335,75 +337,54 @@ document.addEventListener('DOMContentLoaded', () => {
     countrySelectBtn.setAttribute('aria-expanded', 'false');
   });
 
-  // Contact Form Submission via FormSubmit (sends to owner + auto-reply to sender)
+  // Contact Form -> Google Apps Script (saves to Sheet + sends emails)
+  const SCRIPT_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
   const contactForm = document.getElementById('contactForm');
   const formStatus = document.getElementById('formStatus');
-  const fullPhoneInput = document.getElementById('fullPhoneInput');
   const submitBtn = contactForm.querySelector('.send-btn');
+  const formLoadedAt = Date.now();
 
   contactForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('name').value.trim();
-    const company = document.getElementById('company').value.trim();
     const email = document.getElementById('email').value.trim();
     const phone = document.getElementById('phone').value.trim();
-    const position = document.getElementById('position').value.trim();
-    const location = document.getElementById('location').value.trim();
-    const salary = document.getElementById('salary').value.trim() || 'Not Specified';
     const message = document.getElementById('message').value.trim();
+    const website = document.getElementById('website').value;
     const fullPhone = `${selectedCode.textContent} ${phone}`;
-    fullPhoneInput.value = fullPhone;
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending...';
-    formStatus.textContent = 'Sending hiring inquiry...';
+    formStatus.textContent = 'Sending your message...';
 
     try {
-      const response = await fetch('https://formsubmit.co/ajax/jaimishkachhadiya@gmail.com', {
+      const response = await fetch(SCRIPT_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
-          RecruiterName: name,
-          CompanyName: company,
-          CompanyEmail: email,
-          Phone: fullPhone,
-          HireForPosition: position,
-          CompanyLocation: location,
-          SalaryPackage: salary,
-          Details: message,
-          _replyto: email,
-          _subject: `Hiring Inquiry from ${company} — ${position}`,
-          _template: 'table',
-          _honeypot: '',
-          _captcha: 'false',
-          _autoresponse: `Hi ${name} (${company}), thank you for reaching out to Jaimish Kachhadiya regarding the ${position} role! I have received your inquiry and will reply to you shortly.`
+          name,
+          email,
+          phone: fullPhone,
+          message,
+          website,
+          elapsed: Date.now() - formLoadedAt
         })
       });
 
       const data = await response.json().catch(() => ({}));
-      console.log('FormSubmit response:', response.status, data);
-      if (response.ok && (data.success === true || data.success === 'true')) {
-        formStatus.textContent = 'Inquiry sent! Confirmation email sent to your inbox too.';
+      console.log('Form response:', response.status, data);
+      if (data.success === true) {
+        formStatus.textContent = 'Message sent! A confirmation email is on its way to you.';
         contactForm.reset();
       } else {
-        throw new Error(data.message || 'Submission failed');
+        throw new Error(data.message || 'Server error');
       }
     } catch (err) {
-      console.error('FormSubmit error:', err);
-      formStatus.textContent = `Could not send (${err.message}). Opening your email app instead...`;
-      const mailtoSubject = encodeURIComponent(`Hiring Inquiry from ${company} — ${position}`);
-      const mailtoBody = encodeURIComponent(
-        `Recruiter Name: ${name}\nCompany Name: ${company}\nEmail: ${email}\nPhone: ${fullPhone}\nHire For Position: ${position}\nCompany Location: ${location}\nSalary Package: ${salary}\n\nDetails:\n${message}`
-      );
-      setTimeout(() => {
-        window.location.href = `mailto:jaimishkachhadiya@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
-      }, 2500);
+      console.error('Form error:', err);
+      formStatus.textContent = 'Could not send right now. Please email jaimishkachhadiya@gmail.com or WhatsApp +91 93165 50878.';
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Send Hiring Inquiry';
+      submitBtn.textContent = 'Send Message';
     }
   });
 });
