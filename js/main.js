@@ -377,24 +377,30 @@ document.addEventListener('DOMContentLoaded', () => {
           _replyto: email,
           _subject: `Hiring Inquiry from ${company} — ${position}`,
           _template: 'table',
+          _honeypot: '',
+          _captcha: 'false',
           _autoresponse: `Hi ${name} (${company}), thank you for reaching out to Jaimish Kachhadiya regarding the ${position} role! I have received your inquiry and will reply to you shortly.`
         })
       });
 
-      const data = await response.json();
-      if (response.ok && data.success) {
+      const data = await response.json().catch(() => ({}));
+      console.log('FormSubmit response:', response.status, data);
+      if (response.ok && (data.success === true || data.success === 'true')) {
         formStatus.textContent = 'Inquiry sent! Confirmation email sent to your inbox too.';
         contactForm.reset();
       } else {
         throw new Error(data.message || 'Submission failed');
       }
     } catch (err) {
-      formStatus.textContent = 'Could not send directly. Opening your email app instead...';
+      console.error('FormSubmit error:', err);
+      formStatus.textContent = `Could not send (${err.message}). Opening your email app instead...`;
       const mailtoSubject = encodeURIComponent(`Hiring Inquiry from ${company} — ${position}`);
       const mailtoBody = encodeURIComponent(
         `Recruiter Name: ${name}\nCompany Name: ${company}\nEmail: ${email}\nPhone: ${fullPhone}\nHire For Position: ${position}\nCompany Location: ${location}\nSalary Package: ${salary}\n\nDetails:\n${message}`
       );
-      window.location.href = `mailto:jaimishkachhadiya@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
+      setTimeout(() => {
+        window.location.href = `mailto:jaimishkachhadiya@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
+      }, 2500);
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Send Hiring Inquiry';
