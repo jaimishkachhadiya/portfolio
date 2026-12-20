@@ -350,11 +350,13 @@ img {
 }
 
 .hero-visual-card img {
+  display: block;
   width: 100%;
+  height: auto;
   border-radius: 16px;
+  aspect-ratio: 4 / 4.6;
   object-fit: cover;
-  object-position: top center;
-  aspect-ratio: 4 / 4.4;
+  object-position: center 20%;
 }
 
 .hero-floating-tag {
@@ -1682,4 +1684,36 @@ img {
   .hero-stat span {
     font-size: 10px;
   }
+}
+
+@media (min-width: 1025px) {
+  .hero-visual-card {
+    max-width: 440px;
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 770px) {
+  .hero-visual-card {
+    max-width: 300px;
+    margin: 8px auto 0;
+    padding: 10px;
+    border-radius: 20px;
+  }
+  .hero-visual-card img {
+    max-height: 380px;
+    border-radius: 14px;
+  }
+  .hero-floating-tag {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-visual-card { max-width: 260px; }
+  .hero-visual-card img { max-height: 320px; }
 }
