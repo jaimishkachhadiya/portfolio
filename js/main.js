@@ -121,7 +121,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Init AOS
   if (window.AOS) {
-    AOS.init({ duration: 700, once: true, offset: 60 });
+    AOS.init({
+      duration: 600,
+      once: true,
+      offset: 40,
+      disable: window.innerWidth < 480
+    });
   }
 
   // Build 3D Ring (14 curated cards so there is zero overlap on PC) + Full Grid (all 14 WebP artworks)
@@ -146,18 +151,38 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function attachImageFadeIn(img) {
+    if (!img) return;
+    if (img.complete) {
+      img.classList.add('loaded');
+    } else {
+      img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
+      img.addEventListener('error', () => img.classList.add('loaded'), { once: true });
+    }
+  }
+
+  let resizeTimer;
+  function debouncedLayoutRingCards() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(layoutRingCards, 150);
+  }
+
+  const ringFragment = document.createDocumentFragment();
   ringItems.forEach((item, index) => {
     const ringCard = document.createElement('div');
     ringCard.className = 'gallery_item';
     ringCard.innerHTML = `<img src="${thumb(item.src)}" alt="${item.title}" loading="lazy" decoding="async" />`;
+    attachImageFadeIn(ringCard.querySelector('img'));
     ringCard.addEventListener('click', () => openLightbox(index));
-    galleryRing.appendChild(ringCard);
+    ringFragment.appendChild(ringCard);
   });
+  galleryRing.appendChild(ringFragment);
 
   layoutRingCards();
-  window.addEventListener('resize', layoutRingCards);
-  window.addEventListener('orientationchange', layoutRingCards);
+  window.addEventListener('resize', debouncedLayoutRingCards);
+  window.addEventListener('orientationchange', debouncedLayoutRingCards);
 
+  const gridFragment = document.createDocumentFragment();
   portfolioItems.forEach((item, index) => {
     const gridCard = document.createElement('div');
     gridCard.className = 'img_wrapper';
@@ -172,9 +197,11 @@ document.addEventListener('DOMContentLoaded', () => {
         <strong>${item.title}</strong>
       </div>
     `;
+    attachImageFadeIn(gridCard.querySelector('img'));
     gridCard.addEventListener('click', () => openLightbox(index));
-    galleryGrid.appendChild(gridCard);
+    gridFragment.appendChild(gridCard);
   });
+  galleryGrid.appendChild(gridFragment);
 
   // GSAP ScrollTrigger for 3D Ring Showcase (starts with Advance 3D tilt, finishes level straight)
   if (window.gsap && window.ScrollTrigger) {
