@@ -732,6 +732,7 @@ img {
   cursor: pointer;
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
+  will-change: transform;
   transition: border-color 0.2s ease;
 }
 

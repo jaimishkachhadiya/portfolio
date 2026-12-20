@@ -302,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
         opt.className = 'country-option';
         opt.innerHTML = `
           <div class="country-option-left">
-            <img src="https://flagcdn.com/w40/${country.iso}.png" alt="${country.name}" />
+            <img src="https://flagcdn.com/w40/${country.iso}.png" alt="${country.name}" loading="lazy" />
             <span>${country.name}</span>
           </div>
           <strong>${country.code}</strong>
