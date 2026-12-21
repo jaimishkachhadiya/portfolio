@@ -137,9 +137,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const angleStep = 360 / totalRing;
 
   function getRingRadius() {
-    if (window.innerWidth <= 480) return 240;
-    if (window.innerWidth <= 770) return 300;
-    if (window.innerWidth <= 1024) return 390;
+    if (window.innerWidth <= 576) return 270;
+    if (window.innerWidth <= 1024) return 360;
+    if (window.innerWidth <= 1300) return 410;
     return 470;
   }
 
@@ -147,7 +147,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const r = getRingRadius();
     const cards = galleryRing.querySelectorAll('.gallery_item');
     cards.forEach((card, idx) => {
-      card.style.transform = `rotateY(${idx * angleStep}deg) translateZ(${r}px)`;
+      const deg = idx * angleStep;
+      const rad = (deg * Math.PI) / 180;
+      const x = Math.round(r * Math.sin(rad) * 100) / 100;
+      const z = Math.round(r * Math.cos(rad) * 100) / 100;
+      card.style.transform = `translate3d(${x}px, 0px, ${z}px) rotateY(${deg}deg)`;
     });
   }
 
@@ -203,13 +207,36 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   galleryGrid.appendChild(gridFragment);
 
-  // GSAP ScrollTrigger for 3D Ring Showcase (starts with Advance 3D tilt, finishes level straight)
+  // GSAP ScrollTrigger for Editorial Intro + 3D Ring Showcase (advancedentalexport.com style)
   if (window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
 
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 992px)', () => {
+      const introTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#top',
+          start: 'top top',
+          end: '+=650',
+          scrub: 0.6,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true
+        }
+      });
+
+      introTl
+        .to('#top .text-fade', { y: -40, opacity: 0.15, ease: 'none' }, 0)
+        .to('.editorial-expand-image', { scale: 1.08, borderRadius: '0px', ease: 'none' }, 0);
+    });
+
+    const isMobileRing = window.innerWidth <= 576;
+    const tiltX = isMobileRing ? -12 : -10;
+    const tiltZ = 4;
+
     gsap.set('#galleryRing', {
-      rotateX: -10,
-      rotateZ: 4,
+      rotateX: tiltX,
+      rotateZ: tiltZ,
       rotateY: 0
     });
 
@@ -217,8 +244,8 @@ document.addEventListener('DOMContentLoaded', () => {
       scrollTrigger: {
         trigger: '#ringSection',
         start: 'top 64px',
-        end: '+=1100',
-        scrub: 0.4,
+        end: '+=1600',
+        scrub: 0.5,
         pin: true,
         anticipatePin: 1,
         invalidateOnRefresh: true
@@ -226,12 +253,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     tl.fromTo('#galleryRing',
-      { rotateX: -10, rotateZ: 4, rotateY: 0 },
-      { rotateX: 0, rotateZ: 0, rotateY: -360, ease: 'none' },
+      { rotateX: tiltX, rotateZ: tiltZ, rotateY: 0 },
+      { rotateX: tiltX, rotateZ: tiltZ, rotateY: -360, ease: 'none' },
       0
     )
-    .fromTo('#ringTextTop', { x: '-4vw' }, { x: '24vw', ease: 'none' }, 0)
-    .fromTo('#ringTextBottom', { x: '4vw' }, { x: '-24vw', ease: 'none' }, 0);
+    .fromTo('#ringTextTop', { x: '-16vw' }, { x: '32vw', ease: 'none' }, 0)
+    .fromTo('#ringTextBottom', { x: '16vw' }, { x: '-32vw', ease: 'none' }, 0);
   }
 
   // Category Filters
