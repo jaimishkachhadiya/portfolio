@@ -12,12 +12,6 @@ const portfolioItems = [
     categoryLabel: 'Dental & Medical'
   },
   {
-    src: './webp/clean-clean-gemini-generated-image-96a6d9586743a662.webp',
-    title: 'Single Unit Zirconia — Coupon Card Design',
-    category: 'dental',
-    categoryLabel: 'Dental & Medical'
-  },
-  {
     src: './webp/ivf.webp',
     title: 'Trinity Women Hospital & IVF Center — Campaign',
     category: 'dental',
@@ -129,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Build 3D Ring (14 curated cards so there is zero overlap on PC) + Full Grid (all 14 WebP artworks)
+  // Build 3D Ring (all 13 artworks)
   const galleryRing = document.getElementById('galleryRing');
   const galleryGrid = document.getElementById('galleryGrid');
   const ringItems = portfolioItems.slice(0, 14);
@@ -186,93 +180,233 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('resize', debouncedLayoutRingCards);
   window.addEventListener('orientationchange', debouncedLayoutRingCards);
 
-  const gridFragment = document.createDocumentFragment();
-  portfolioItems.forEach((item, index) => {
-    const gridCard = document.createElement('div');
-    gridCard.className = 'img_wrapper';
-    if (item.darkCanvas) gridCard.classList.add('dark-canvas');
-    if (item.containFit) gridCard.classList.add('contain-fit');
-    gridCard.dataset.category = item.category;
-    gridCard.setAttribute('data-aos', 'fade-up');
-    gridCard.innerHTML = `
-      <img src="${thumb(item.src)}" alt="${item.title}" loading="lazy" decoding="async" />
-      <div class="img_caption_overlay">
-        <span>${item.categoryLabel}</span>
-        <strong>${item.title}</strong>
-      </div>
-    `;
-    attachImageFadeIn(gridCard.querySelector('img'));
-    gridCard.addEventListener('click', () => openLightbox(index));
-    gridFragment.appendChild(gridCard);
-  });
-  galleryGrid.appendChild(gridFragment);
+  let activeFilter = 'all';
+  let isGridHovered = false;
 
-  // GSAP ScrollTrigger for Editorial Intro + 3D Ring Showcase (advancedentalexport.com style)
+  function pickRandomEleven() {
+    const indices = portfolioItems.map((_, idx) => idx);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    return indices.slice(0, 11);
+  }
+
+  function renderGalleryGrid(filter) {
+    activeFilter = filter;
+    galleryGrid.innerHTML = '';
+    const isAll = filter === 'all';
+    galleryGrid.classList.toggle('is-staggered-11', isAll);
+
+    const indices = isAll
+      ? pickRandomEleven()
+      : portfolioItems
+          .map((item, idx) => (item.category === filter ? idx : -1))
+          .filter((idx) => idx !== -1);
+
+    const gridFragment = document.createDocumentFragment();
+    indices.forEach((origIndex) => {
+      const item = portfolioItems[origIndex];
+      const gridCard = document.createElement('div');
+      gridCard.className = 'img_wrapper';
+      if (item.darkCanvas) gridCard.classList.add('dark-canvas');
+      if (item.containFit) gridCard.classList.add('contain-fit');
+      gridCard.dataset.category = item.category;
+      gridCard.innerHTML = `
+        <img src="${thumb(item.src)}" alt="${item.title}" loading="lazy" decoding="async" />
+        <div class="img_caption_overlay">
+          <span>${item.categoryLabel}</span>
+          <strong>${item.title}</strong>
+        </div>
+      `;
+      attachImageFadeIn(gridCard.querySelector('img'));
+      gridCard.addEventListener('click', () => openLightbox(origIndex));
+      gridFragment.appendChild(gridCard);
+    });
+    galleryGrid.appendChild(gridFragment);
+  }
+
+  renderGalleryGrid('all');
+
+  galleryGrid.addEventListener('mouseenter', () => { isGridHovered = true; });
+  galleryGrid.addEventListener('mouseleave', () => { isGridHovered = false; });
+
+  setInterval(() => {
+    const lightboxOpen = document.body.classList.contains('lightbox-open');
+    if (activeFilter === 'all' && !isGridHovered && !lightboxOpen) {
+      renderGalleryGrid('all');
+    }
+  }, 6000);
+
+  // GSAP ScrollTrigger for 3D Ring Showcase (desktop > 770px)
   if (window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
 
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 992px)', () => {
-      const introTl = gsap.timeline({
+    mm.add('(min-width: 771px)', () => {
+      const tiltX = -10;
+      const tiltZ = 4;
+
+      gsap.set('#galleryRing', {
+        rotateX: tiltX,
+        rotateZ: tiltZ,
+        rotateY: 0
+      });
+
+      const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: '#top',
-          start: 'top top',
-          end: '+=650',
-          scrub: 0.6,
+          trigger: '#ringSection',
+          start: 'top 64px',
+          end: '+=1600',
+          scrub: 0.5,
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true
         }
       });
 
-      introTl
-        .to('#top .text-fade', { y: -40, opacity: 0.15, ease: 'none' }, 0)
-        .to('.editorial-expand-image', { scale: 1.08, borderRadius: '0px', ease: 'none' }, 0);
+      tl.fromTo('#galleryRing',
+        { rotateX: tiltX, rotateZ: tiltZ, rotateY: 0 },
+        { rotateX: tiltX, rotateZ: tiltZ, rotateY: -360, ease: 'none' },
+        0
+      )
+      .fromTo('#ringTextTop', { x: '-16vw' }, { x: '32vw', ease: 'none' }, 0)
+      .fromTo('#ringTextBottom', { x: '16vw' }, { x: '-32vw', ease: 'none' }, 0);
+    });
+  }
+
+  // Mobile 3D Concave Coverflow Carousel (<= 770px, advancedentalexport.com Stories style)
+  const mobileCarousel = document.getElementById('mobileCarousel');
+  if (mobileCarousel) {
+    let currentPos = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startPos = 0;
+    let movedPx = 0;
+    const totalSlides = portfolioItems.length;
+    const slideFrag = document.createDocumentFragment();
+
+    const slides = portfolioItems.map((item, idx) => {
+      const el = document.createElement('div');
+      el.className = 'mobile-slide';
+      el.innerHTML = `<img src="${thumb(item.src)}" alt="${item.title}" loading="lazy" decoding="async" />`;
+      el.addEventListener('click', () => {
+        if (movedPx < 8) openLightbox(idx);
+      });
+      slideFrag.appendChild(el);
+      return el;
+    });
+    mobileCarousel.appendChild(slideFrag);
+
+    function renderMobileCarousel() {
+      const spacing = window.innerWidth <= 480 ? 156 : 225;
+      const half = totalSlides / 2;
+      slides.forEach((el, i) => {
+        let diff = (i - currentPos) % totalSlides;
+        if (diff > half) diff -= totalSlides;
+        if (diff < -half) diff += totalSlides;
+
+        const absD = Math.abs(diff);
+        if (absD > 3.2) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          return;
+        }
+        const angle = diff * 22;
+        const x = diff * spacing;
+        const z = -100 * Math.cos((angle * Math.PI) / 180);
+        el.style.opacity = '1';
+        el.style.pointerEvents = 'auto';
+        el.style.zIndex = String(Math.round(50 - absD * 10));
+        el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${(-angle).toFixed(2)}deg)`;
+      });
+    }
+
+    renderMobileCarousel();
+    window.addEventListener('resize', renderMobileCarousel);
+
+    mobileCarousel.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      startX = e.clientX;
+      startPos = currentPos;
+      movedPx = 0;
+      mobileCarousel.setPointerCapture(e.pointerId);
     });
 
-    const isMobileRing = window.innerWidth <= 576;
-    const tiltX = isMobileRing ? -12 : -10;
-    const tiltZ = 4;
-
-    gsap.set('#galleryRing', {
-      rotateX: tiltX,
-      rotateZ: tiltZ,
-      rotateY: 0
+    mobileCarousel.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      movedPx = Math.max(movedPx, Math.abs(dx));
+      const sensitivity = window.innerWidth <= 480 ? 155 : 220;
+      currentPos = startPos - dx / sensitivity;
+      renderMobileCarousel();
     });
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: '#ringSection',
-        start: 'top 64px',
-        end: '+=1600',
-        scrub: 0.5,
-        pin: true,
-        anticipatePin: 1,
-        invalidateOnRefresh: true
+    let animFrame = null;
+    let pauseTimer = null;
+
+    function scheduleNextSlide() {
+      clearTimeout(pauseTimer);
+      pauseTimer = setTimeout(() => {
+        const isVisible = window.innerWidth <= 770 && !document.body.classList.contains('lightbox-open');
+        if (isVisible && !isDragging && !animFrame) {
+          animateToPos(Math.round(currentPos) + 4, 3200, true);
+        } else {
+          scheduleNextSlide();
+        }
+      }, 2000);
+    }
+
+    function animateToPos(targetPos, duration = 1100, autoContinue = false) {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      const fromPos = currentPos;
+      const startTime = performance.now();
+      function step(now) {
+        const t = Math.min((now - startTime) / duration, 1);
+        const ease = 0.5 - Math.cos(Math.PI * t) / 2;
+        currentPos = fromPos + (targetPos - fromPos) * ease;
+        renderMobileCarousel();
+        if (t < 1 && !isDragging) {
+          animFrame = requestAnimationFrame(step);
+        } else {
+          animFrame = null;
+          if (!isDragging) {
+            currentPos = targetPos;
+            renderMobileCarousel();
+            if (autoContinue) scheduleNextSlide();
+          }
+        }
+      }
+      animFrame = requestAnimationFrame(step);
+    }
+
+    mobileCarousel.addEventListener('pointerdown', () => {
+      clearTimeout(pauseTimer);
+      if (animFrame) {
+        cancelAnimationFrame(animFrame);
+        animFrame = null;
       }
     });
 
-    tl.fromTo('#galleryRing',
-      { rotateX: tiltX, rotateZ: tiltZ, rotateY: 0 },
-      { rotateX: tiltX, rotateZ: tiltZ, rotateY: -360, ease: 'none' },
-      0
-    )
-    .fromTo('#ringTextTop', { x: '-16vw' }, { x: '32vw', ease: 'none' }, 0)
-    .fromTo('#ringTextBottom', { x: '16vw' }, { x: '-32vw', ease: 'none' }, 0);
+    const endDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      animateToPos(Math.round(currentPos), 450, true);
+    };
+    mobileCarousel.addEventListener('pointerup', endDrag);
+    mobileCarousel.addEventListener('pointercancel', endDrag);
+
+    // Start: pause 3.5s on first image, then glide smoothly without jerk
+    scheduleNextSlide();
   }
 
   // Category Filters
   const filterBtns = document.querySelectorAll('.filter-btn');
-  const gridCards = document.querySelectorAll('#galleryGrid .img_wrapper');
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       filterBtns.forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
-      const filter = btn.dataset.filter;
-      gridCards.forEach((card) => {
-        const match = filter === 'all' || card.dataset.category === filter;
-        card.classList.toggle('is-hidden', !match);
-      });
+      renderGalleryGrid(btn.dataset.filter);
     });
   });
 
@@ -280,6 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const modal = document.getElementById('imgLightboxModal');
   const backdrop = document.getElementById('lightboxBackdrop');
   const closeBtn = document.getElementById('lightboxCloseBtn');
+  const backBtn = document.getElementById('lightboxBackBtn');
   const prevBtn = document.getElementById('lightboxPrevBtn');
   const nextBtn = document.getElementById('lightboxNextBtn');
   const lightboxImg = document.getElementById('lightboxImg');
@@ -313,6 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   closeBtn.addEventListener('click', closeLightbox);
+  if (backBtn) backBtn.addEventListener('click', closeLightbox);
   backdrop.addEventListener('click', closeLightbox);
   prevBtn.addEventListener('click', () => stepLightbox(-1));
   nextBtn.addEventListener('click', () => stepLightbox(1));

@@ -32,7 +32,7 @@
   <noscript><link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" /></noscript>
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="./css/styles.css?v=21" />
+  <link rel="stylesheet" href="./css/styles.css?v=40" />
 </head>
 <body>
 
@@ -56,76 +56,60 @@
     </div>
   </header>
 
-  <!-- HERO / EDITORIAL INTRO (advancedentalexport.com inspired) -->
-  <section id="top" class="hero-section editorial-intro-section">
+  <!-- HERO -->
+  <section id="top" class="hero-section">
     <div class="hero-grid-bg"></div>
-    <div class="container editorial-container">
-      <div class="editorial-header">
+    <div class="container hero-layout">
+      <div>
         <div class="hero-pill">
           <span class="hero-pill-dot"></span>
           <span>Velanja, Surat · Available for Freelance &amp; Full-Time</span>
         </div>
-        <h1 class="editorial-intro-heading heading-gradient">
-          The Art Of Visual Storytelling &amp; Design
+        <h1 class="hero-title">
+          Jaimish <span class="heading-gradient">Kachhadiya</span>
         </h1>
-        <div class="editorial-subtext-wrap text-fade">
-          <p class="editorial-subtext">
-            I'm Jaimish Kachhadiya — a Graphic Designer, Photo &amp; Video Editor, and Motion Graphics Specialist.
-            Proficient in Adobe After Effects, Photoshop, Illustrator, and CorelDRAW, crafting high-precision brand visuals and promotional videos.
-          </p>
+        <p class="hero-role">Graphic Designer · Photo &amp; Video Editor · Motion Graphics</p>
+        <p class="hero-desc">
+          I'm a professional photo and video editor with backgrounds in motion graphics and graphic design.
+          Proficient in CorelDRAW, Photoshop, and Adobe After Effects—focused on producing clean, eye-catching multimedia content.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#gallery" class="btn-primary">
+            <i class="fa-solid fa-images"></i> Explore Gallery
+          </a>
+          <a href="./jaimish%20kachhadiya%20cv%20.pdf" target="_blank" rel="noopener" class="btn-secondary">
+            <i class="fa-solid fa-file-pdf"></i> Download CV
+          </a>
+          <a href="#contact" class="btn-secondary">
+            <i class="fa-solid fa-paper-plane"></i> Contact Me
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>3+ Yrs</strong>
+            <span>Creative Experience</span>
+          </div>
+          <div class="hero-stat">
+            <strong>13+</strong>
+            <span>Featured Artworks</span>
+          </div>
+          <div class="hero-stat">
+            <strong>GUJ · HIN · ENG</strong>
+            <span>Languages</span>
+          </div>
         </div>
       </div>
 
-      <div class="editorial-row">
-        <div class="editorial-left text-fade">
-          <p class="editorial-quote">
-            Every frame, color grade, and print layout is crafted to turn creative ideas into engaging visual experiences that stand out.
-          </p>
-          <p class="editorial-attribution">
-            Graphic &amp; Motion Designer, <strong>Jaimish Kachhadiya</strong>
-          </p>
-
-          <div class="hero-actions">
-            <a href="#gallery" class="btn-primary">
-              <i class="fa-solid fa-images"></i> Explore 3D Gallery
-            </a>
-            <a href="./jaimish%20kachhadiya%20cv%20.pdf" target="_blank" rel="noopener" class="btn-secondary">
-              <i class="fa-solid fa-file-pdf"></i> Download CV
-            </a>
-            <a href="#contact" class="btn-secondary">
-              <i class="fa-solid fa-paper-plane"></i> Contact Me
-            </a>
+      <div class="hero-visual-card">
+        <img src="./webp/jaimish-portrait.webp" alt="Jaimish Kachhadiya — Graphic Designer &amp; Video Editor" width="768" height="1024" fetchpriority="high" decoding="async" />
+        <div class="hero-floating-tag">
+          <div>
+            <strong>Jaimish Kachhadiya</strong>
+            <div style="font-size:11px;color:#b5ae99;">Ps · Ai · Cd · Ae · CapCut</div>
           </div>
-
-          <div class="hero-stats">
-            <div class="hero-stat">
-              <strong>3+ Yrs</strong>
-              <span>Experience</span>
-            </div>
-            <div class="hero-stat">
-              <strong>14+</strong>
-              <span>Artworks</span>
-            </div>
-            <div class="hero-stat">
-              <strong>GUJ · HIN · ENG</strong>
-              <span>Languages</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="editorial-right">
-          <div class="image-placeholder">
-            <div class="hero-visual-card editorial-expand-image">
-              <img src="./webp/jaimish-portrait.webp" alt="Jaimish Kachhadiya — Graphic Designer &amp; Video Editor" width="768" height="1024" fetchpriority="high" decoding="async" />
-              <div class="hero-floating-tag">
-                <div>
-                  <strong>Jaimish Kachhadiya</strong>
-                  <div style="font-size:11px;color:#b5ae99;">Ps · Ai · Cd · Ae · CapCut</div>
-                </div>
-                <span>BCA Graduate</span>
-              </div>
-            </div>
-          </div>
+          <span>BCA Graduate</span>
         </div>
       </div>
     </div>
@@ -299,11 +283,24 @@
     </div>
   </section>
 
+  <!-- MOBILE CONCAVE SHOWCASE (<= 770px, advancedentalexport.com Before & After Stories style) -->
+  <section class="mobile-carousel-section" id="mobileCarouselSection" aria-label="Mobile Artwork Showcase">
+    <div class="container">
+      <h2 class="mobile-carousel-heading heading-gradient">Swipe Through Featured Works</h2>
+    </div>
+    <div class="mobile-carousel" id="mobileCarousel">
+      <!-- Populated dynamically in js/main.js -->
+    </div>
+    <div class="mobile-carousel-cta">
+      <a href="#galleryGrid" class="btn-primary">See All Works</a>
+    </div>
+  </section>
+
   <!-- 3-COLUMN RESPONSIVE CASE GRID -->
   <section class="gallery-grid-wrapper">
     <div class="container">
       <div class="gallery-filters" id="galleryFilters">
-        <button class="filter-btn active" data-filter="all">All Works (14)</button>
+        <button class="filter-btn active" data-filter="all">All Works (13)</button>
         <button class="filter-btn" data-filter="dental">Dental &amp; Medical</button>
         <button class="filter-btn" data-filter="events">Events &amp; Posters</button>
         <button class="filter-btn" data-filter="branding">Branding &amp; Print</button>
@@ -313,13 +310,23 @@
       <div class="simpale_img_view" id="galleryGrid">
         <!-- Populated dynamically from portfolioItems in js/main.js -->
       </div>
+
+      <div class="ultimate-gallery-footer" data-aos="fade-up">
+        <svg class="ultimate-smile-arc" viewBox="0 0 600 140" fill="none" aria-hidden="true">
+          <path d="M30 20 C160 135, 440 135, 570 20" stroke="#412d15" stroke-opacity="0.65" stroke-width="36" stroke-linecap="round" />
+        </svg>
+        <div class="ultimate-gallery-footer-inner">
+          <p class="ultimate-gallery-eyebrow">Gallery</p>
+          <h3 class="ultimate-gallery-title">Creative Works &amp; Visual Transformations</h3>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- CUSTOM LIGHTBOX MODAL -->
   <div class="img-lightbox-modal" id="imgLightboxModal" role="dialog" aria-modal="true" aria-label="Artwork Lightbox">
     <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
-    <div class="lightbox-counter" id="lightboxCounter">1 / 14</div>
+    <div class="lightbox-counter" id="lightboxCounter">1 / 13</div>
     <button class="lightbox-close-btn" id="lightboxCloseBtn" aria-label="Close Lightbox">&times;</button>
     <button class="lightbox-nav-btn lightbox-prev" id="lightboxPrevBtn" aria-label="Previous Artwork">
       <i class="fa-solid fa-chevron-left"></i>
@@ -330,6 +337,9 @@
     </div>
     <button class="lightbox-nav-btn lightbox-next" id="lightboxNextBtn" aria-label="Next Artwork">
       <i class="fa-solid fa-chevron-right"></i>
+    </button>
+    <button class="lightbox-back-btn" id="lightboxBackBtn" aria-label="Back to Gallery">
+      <i class="fa-solid fa-arrow-left"></i> Back
     </button>
   </div>
 
@@ -421,18 +431,23 @@
 
       <div class="contact-card">
         <div class="left-panel">
-          <img class="left-panel-bg" src="./webp/the-thread-of-fate.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-          <div class="url-badge">Jaimish Kachhadiya · Surat</div>
+          <div class="left-panel-content">
+            <div class="url-badge">Jaimish Kachhadiya · Surat</div>
 
-          <div class="left-copy">
-            Have a graphic design, video editing, or motion project in mind?
-            <span class="muted">Fill out the form, and I'll assist promptly!</span>
+            <div class="left-copy">
+              Have a graphic design, video editing, or motion project in mind?
+              <span class="muted">Fill out the form, and I'll assist promptly!</span>
+            </div>
+
+            <div class="left-contact-meta">
+              <div><i class="fa-solid fa-location-dot"></i> Velanja, Surat, Gujarat</div>
+              <div><i class="fa-solid fa-phone"></i> +91 93165 50878</div>
+              <div><i class="fa-solid fa-envelope"></i> jaimishkachhadiya@gmail.com</div>
+            </div>
           </div>
 
-          <div class="left-contact-meta">
-            <div><i class="fa-solid fa-location-dot"></i> Velanja, Surat, Gujarat</div>
-            <div><i class="fa-solid fa-phone"></i> +91 93165 50878</div>
-            <div><i class="fa-solid fa-envelope"></i> jaimishkachhadiya@gmail.com</div>
+          <div class="left-panel-visual">
+            <img class="left-panel-hand-img" src="./webp/the-thread-of-fate.webp" alt="Hands connected by golden thread" loading="lazy" decoding="async" />
           </div>
         </div>
 
@@ -497,6 +512,6 @@
   <script defer src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script defer src="./js/main.js?v=21"></script>
+  <script defer src="./js/main.js?v=40"></script>
 </body>
 </html>
