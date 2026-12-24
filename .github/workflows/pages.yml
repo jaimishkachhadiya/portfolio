@@ -24,12 +24,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Stage site assets only
+        run: |
+          mkdir -p _site
+          cp index.html favicon.png .nojekyll "jaimish kachhadiya cv .pdf" _site/
+          cp -r css js webp vendor _site/
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4

@@ -113,14 +113,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
   // Init AOS
   if (window.AOS) {
     AOS.init({
       duration: 600,
       once: true,
       offset: 40,
-      disable: window.innerWidth < 480
+      disable: window.innerWidth < 480 || prefersReducedMotion
     });
+  }
+
+  // Dynamic counts
+  const allFilterBtn = document.querySelector('.filter-btn[data-filter="all"]');
+  if (allFilterBtn) {
+    allFilterBtn.textContent = `All Works (${portfolioItems.length})`;
+  }
+  const lightboxCounterEl = document.getElementById('lightboxCounter');
+  if (lightboxCounterEl) {
+    lightboxCounterEl.textContent = `1 / ${portfolioItems.length}`;
   }
 
   // Build 3D Ring (all 13 artworks)
@@ -165,12 +178,25 @@ document.addEventListener('DOMContentLoaded', () => {
     resizeTimer = setTimeout(layoutRingCards, 150);
   }
 
+  function makeInteractiveCard(el, title, onActivate) {
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', `View ${title} in lightbox`);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onActivate();
+      }
+    });
+  }
+
   const ringFragment = document.createDocumentFragment();
   ringItems.forEach((item, index) => {
     const ringCard = document.createElement('div');
     ringCard.className = 'gallery_item';
     ringCard.innerHTML = `<img src="${thumb(item.src)}" alt="${item.title}" loading="lazy" decoding="async" />`;
     attachImageFadeIn(ringCard.querySelector('img'));
+    makeInteractiveCard(ringCard, item.title, () => openLightbox(index));
     ringCard.addEventListener('click', () => openLightbox(index));
     ringFragment.appendChild(ringCard);
   });
@@ -220,6 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       `;
       attachImageFadeIn(gridCard.querySelector('img'));
+      makeInteractiveCard(gridCard, item.title, () => openLightbox(origIndex));
       gridCard.addEventListener('click', () => openLightbox(origIndex));
       gridFragment.appendChild(gridCard);
     });
@@ -231,15 +258,48 @@ document.addEventListener('DOMContentLoaded', () => {
   galleryGrid.addEventListener('mouseenter', () => { isGridHovered = true; });
   galleryGrid.addEventListener('mouseleave', () => { isGridHovered = false; });
 
-  setInterval(() => {
-    const lightboxOpen = document.body.classList.contains('lightbox-open');
-    if (activeFilter === 'all' && !isGridHovered && !lightboxOpen) {
-      renderGalleryGrid('all');
-    }
-  }, 6000);
+  let isGridInView = false;
+  if ('IntersectionObserver' in window) {
+    const gridObserver = new IntersectionObserver((entries) => {
+      isGridInView = entries[0]?.isIntersecting ?? false;
+    }, { threshold: 0.1 });
+    gridObserver.observe(galleryGrid);
+  } else {
+    isGridInView = true;
+  }
 
-  // GSAP ScrollTrigger for 3D Ring Showcase (desktop > 770px)
-  if (window.gsap && window.ScrollTrigger) {
+  if (!isTouchDevice && !prefersReducedMotion) {
+    setInterval(() => {
+      const lightboxOpen = document.body.classList.contains('lightbox-open');
+      if (activeFilter === 'all' && !isGridHovered && !lightboxOpen && !document.hidden && isGridInView) {
+        renderGalleryGrid('all');
+      }
+    }, 6000);
+  }
+
+  // GSAP ScrollTrigger for 3D Ring Showcase (desktop > 770px) + Arrow Controls
+  let ringManualDeg = 0;
+  const ringPrevBtn = document.getElementById('ringPrevBtn');
+  const ringNextBtn = document.getElementById('ringNextBtn');
+  const ringWrap = document.getElementById('galleryRingWrap');
+
+  function rotateRingBy(deltaDeg) {
+    ringManualDeg += deltaDeg;
+    if (window.gsap && ringWrap) {
+      gsap.to(ringWrap, {
+        rotateY: ringManualDeg,
+        duration: prefersReducedMotion ? 0 : 0.55,
+        ease: 'power2.out'
+      });
+    } else if (ringWrap) {
+      ringWrap.style.transform = `rotateY(${ringManualDeg}deg)`;
+    }
+  }
+
+  if (ringPrevBtn) ringPrevBtn.addEventListener('click', () => rotateRingBy(angleStep));
+  if (ringNextBtn) ringNextBtn.addEventListener('click', () => rotateRingBy(-angleStep));
+
+  if (window.gsap && window.ScrollTrigger && !prefersReducedMotion) {
     gsap.registerPlugin(ScrollTrigger);
 
     const mm = gsap.matchMedia();
@@ -269,9 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { rotateX: tiltX, rotateZ: tiltZ, rotateY: 0 },
         { rotateX: tiltX, rotateZ: tiltZ, rotateY: -360, ease: 'none' },
         0
-      )
-      .fromTo('#ringTextTop', { x: '-16vw' }, { x: '32vw', ease: 'none' }, 0)
-      .fromTo('#ringTextBottom', { x: '16vw' }, { x: '-32vw', ease: 'none' }, 0);
+      );
     });
   }
 
@@ -289,10 +347,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const slides = portfolioItems.map((item, idx) => {
       const el = document.createElement('div');
       el.className = 'mobile-slide';
+      el.dataset.index = String(idx);
       el.innerHTML = `<img src="${thumb(item.src)}" alt="${item.title}" loading="lazy" decoding="async" />`;
-      el.addEventListener('click', () => {
-        if (movedPx < 8) openLightbox(idx);
-      });
+      makeInteractiveCard(el, item.title, () => openLightbox(idx));
       slideFrag.appendChild(el);
       return el;
     });
@@ -323,35 +380,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     renderMobileCarousel();
-    window.addEventListener('resize', renderMobileCarousel);
-
-    mobileCarousel.addEventListener('pointerdown', (e) => {
-      isDragging = true;
-      startX = e.clientX;
-      startPos = currentPos;
-      movedPx = 0;
-      mobileCarousel.setPointerCapture(e.pointerId);
-    });
-
-    mobileCarousel.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-      const dx = e.clientX - startX;
-      movedPx = Math.max(movedPx, Math.abs(dx));
-      const sensitivity = window.innerWidth <= 480 ? 155 : 220;
-      currentPos = startPos - dx / sensitivity;
-      renderMobileCarousel();
-    });
 
     let animFrame = null;
     let pauseTimer = null;
+    let tappedIndex = -1;
+    let hasCaptured = false;
+
+    function stopCarouselTimers() {
+      clearTimeout(pauseTimer);
+      pauseTimer = null;
+      if (animFrame) {
+        cancelAnimationFrame(animFrame);
+        animFrame = null;
+      }
+    }
+
+    function isMobileCarouselActive() {
+      return window.innerWidth <= 770 && !prefersReducedMotion && !document.hidden && !document.body.classList.contains('lightbox-open');
+    }
 
     function scheduleNextSlide() {
       clearTimeout(pauseTimer);
+      if (window.innerWidth > 770 || prefersReducedMotion) {
+        stopCarouselTimers();
+        return;
+      }
       pauseTimer = setTimeout(() => {
-        const isVisible = window.innerWidth <= 770 && !document.body.classList.contains('lightbox-open');
-        if (isVisible && !isDragging && !animFrame) {
+        if (isMobileCarouselActive() && !isDragging && !animFrame) {
           animateToPos(Math.round(currentPos) + 4, 3200, true);
-        } else {
+        } else if (window.innerWidth <= 770 && !prefersReducedMotion) {
           scheduleNextSlide();
         }
       }, 2000);
@@ -380,24 +437,72 @@ document.addEventListener('DOMContentLoaded', () => {
       animFrame = requestAnimationFrame(step);
     }
 
-    mobileCarousel.addEventListener('pointerdown', () => {
-      clearTimeout(pauseTimer);
-      if (animFrame) {
-        cancelAnimationFrame(animFrame);
-        animFrame = null;
+    let carouselResizeTimer;
+    window.addEventListener('resize', () => {
+      renderMobileCarousel();
+      clearTimeout(carouselResizeTimer);
+      carouselResizeTimer = setTimeout(() => {
+        if (window.innerWidth > 770) {
+          stopCarouselTimers();
+        } else if (!pauseTimer && !animFrame && !prefersReducedMotion) {
+          scheduleNextSlide();
+        }
+      }, 150);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopCarouselTimers();
+      } else if (window.innerWidth <= 770 && !prefersReducedMotion) {
+        scheduleNextSlide();
       }
     });
 
-    const endDrag = () => {
+    mobileCarousel.addEventListener('pointerdown', (e) => {
+      stopCarouselTimers();
+      isDragging = true;
+      hasCaptured = false;
+      startX = e.clientX;
+      startPos = currentPos;
+      movedPx = 0;
+      const slideEl = e.target.closest('.mobile-slide');
+      tappedIndex = slideEl ? Number(slideEl.dataset.index) : -1;
+    });
+
+    mobileCarousel.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      movedPx = Math.max(movedPx, Math.abs(dx));
+      if (!hasCaptured && movedPx > 6) {
+        hasCaptured = true;
+        try { mobileCarousel.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      const sensitivity = window.innerWidth <= 480 ? 155 : 220;
+      currentPos = startPos - dx / sensitivity;
+      renderMobileCarousel();
+    });
+
+    const endDrag = (e) => {
       if (!isDragging) return;
       isDragging = false;
-      animateToPos(Math.round(currentPos), 450, true);
+      if (hasCaptured) {
+        try { mobileCarousel.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (movedPx < 8 && tappedIndex >= 0 && tappedIndex < totalSlides) {
+        openLightbox(tappedIndex);
+      } else {
+        animateToPos(Math.round(currentPos), 450, !prefersReducedMotion);
+      }
     };
     mobileCarousel.addEventListener('pointerup', endDrag);
-    mobileCarousel.addEventListener('pointercancel', endDrag);
+    mobileCarousel.addEventListener('pointercancel', () => {
+      isDragging = false;
+      if (!prefersReducedMotion) scheduleNextSlide();
+    });
 
-    // Start: pause 3.5s on first image, then glide smoothly without jerk
-    scheduleNextSlide();
+    if (window.innerWidth <= 770 && !prefersReducedMotion) {
+      scheduleNextSlide();
+    }
   }
 
   // Category Filters
@@ -421,6 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const lightboxCounter = document.getElementById('lightboxCounter');
   const lightboxCaption = document.getElementById('lightboxCaption');
   let currentIndex = 0;
+  let lastFocusedElement = null;
 
   function updateLightbox() {
     const item = portfolioItems[currentIndex];
@@ -431,15 +537,20 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function openLightbox(index) {
+    lastFocusedElement = document.activeElement;
     currentIndex = index;
     updateLightbox();
     modal.classList.add('open');
     document.body.classList.add('lightbox-open');
+    if (closeBtn) closeBtn.focus();
   }
 
   function closeLightbox() {
     modal.classList.remove('open');
     document.body.classList.remove('lightbox-open');
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+      lastFocusedElement.focus();
+    }
   }
 
   function stepLightbox(delta) {
@@ -458,6 +569,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape') closeLightbox();
     if (e.key === 'ArrowRight') stepLightbox(1);
     if (e.key === 'ArrowLeft') stepLightbox(-1);
+    if (e.key === 'Tab') {
+      const focusables = [closeBtn, prevBtn, nextBtn, backBtn].filter(
+        (el) => el && el.offsetParent !== null
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
   });
 
   // Lightbox touch swipe support for mobile
