@@ -1270,23 +1270,6 @@ img {
   transform: translateX(6px);
 }
 
-.social-link-card--featured {
-  border: 1.5px solid var(--accent-gold);
-  background: linear-gradient(135deg, #2d1f11 0%, #1f150c 100%);
-  box-shadow: 0 10px 28px rgba(200, 162, 106, 0.16);
-}
-
-.social-link-card--featured .social-icon-box {
-  background: var(--accent-gold);
-  color: #000000;
-  border-color: var(--cream);
-}
-
-.social-link-card--featured:hover {
-  border-color: var(--cream);
-  background: linear-gradient(135deg, #3a2815 0%, #26190e 100%);
-}
-
 /* ==================== CONTACT SECTION (Color Hunt Bronze & Cream) ==================== */
 .contact-section {
   padding: 90px 0;
